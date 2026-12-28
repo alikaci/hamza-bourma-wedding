@@ -1,0 +1,66 @@
+{
+  "id": "./",
+  "name": "دعوة زفاف عائلة حمزة بورمة",
+  "short_name": "عرس بورمة",
+  "description": "دعوة زفاف عائلة حمزة بورمة — الجمعة 8 جانفي 2027 · الساعة 15h00 · قاعة إيمان الذهبية، درارية",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./?mode=app",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "theme_color": "#081529",
+  "background_color": "#081529",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "الوقت المتبقي للزفاف",
+      "short_name": "العدّاد",
+      "description": "متابعة الوقت المتبقي على موعد حفل زفاف عائلة حمزة بورمة",
+      "url": "./?mode=app#countdown",
+      "icons": [
+        {
+          "src": "./assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "موقع القاعة (Google Maps)",
+      "short_name": "القاعة",
+      "description": "عرض موقع قاعة إيمان الذهبية في درارية على الخريطة",
+      "url": "./?mode=app#venue",
+      "icons": [
+        {
+          "src": "./assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}
