@@ -1,16 +1,16 @@
 /* ==========================================================================
    Service Worker — دعوة زفاف عائلة حمزة بورمة
-   Cache Strategy: Network-first for HTML/CSS/JS, Cache-first for assets/icons
+   Cache Strategy: Network-first for HTML/CSS/JS/manifest, Cache-first for assets/icons
    ========================================================================== */
 
-const CACHE_NAME = "bourma-wedding-v2";
+const CACHE_NAME = "bourma-wedding-v3";
 
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./script.js",
-  "./manifest.webmanifest",
+  "./manifest.json",
   "./assets/hero-wedding.webp",
   "./assets/real-hall-stage.webp",
   "./assets/real-hall-dining.webp",
@@ -64,7 +64,8 @@ self.addEventListener("fetch", (event) => {
     request.destination === "script" ||
     url.pathname.endsWith(".css") ||
     url.pathname.endsWith(".js") ||
-    url.pathname.endsWith(".webmanifest");
+    url.pathname.endsWith(".webmanifest") ||
+    url.pathname.endsWith("manifest.json");
 
   if (isDocument || isCode) {
     event.respondWith(

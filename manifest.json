@@ -13,6 +13,7 @@
     "minimal-ui"
   ],
   "orientation": "portrait",
+  "prefer_related_applications": false,
   "theme_color": "#081529",
   "background_color": "#081529",
   "icons": [
@@ -33,6 +34,22 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./assets/pwa-screenshot-mobile.jpg",
+      "sizes": "540x960",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "العدّاد التنازلي المباشر لدعوة زفاف عائلة حمزة بورمة"
+    },
+    {
+      "src": "./assets/pwa-screenshot-desktop.jpg",
+      "sizes": "1280x720",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "واجهة دعوة زفاف عائلة حمزة بورمة"
     }
   ],
   "shortcuts": [

@@ -106,9 +106,20 @@
   const installGuideDialog = document.getElementById("installGuideDialog");
   const installDialogClose = document.getElementById("installDialogClose");
   const installDialogDone = document.getElementById("installDialogDone");
+  const dialogAutoInstallWrap = document.getElementById("dialogAutoInstallWrap");
+  const dialogAutoInstallBtn = document.getElementById("dialogAutoInstallBtn");
+  const guideOpenChrome = document.getElementById("guideOpenChrome");
+  const openInChromeBtn = document.getElementById("openInChromeBtn");
+  const guideAndroid = document.getElementById("guideAndroid");
+  const guideIos = document.getElementById("guideIos");
   attachDialogEnhancements(installGuideDialog);
 
-  let deferredPrompt = null;
+  const ua = navigator.userAgent || "";
+  const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(ua);
+  const isInAppBrowser = isAndroid && /FBAN|FBAV|Instagram|WhatsApp|Line|Snapchat|wv\)|; wv/i.test(ua);
+
+  let deferredPrompt = window.__pwaInstallPrompt || null;
   const isStandalone =
     window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true ||
@@ -130,7 +141,36 @@
     }
   }
 
+  function configureInstallDialogForDevice() {
+    const promptEvent = deferredPrompt || window.__pwaInstallPrompt;
+    if (dialogAutoInstallWrap) {
+      dialogAutoInstallWrap.hidden = !promptEvent;
+    }
+
+    if (isAndroid) {
+      if (guideIos) guideIos.hidden = true;
+      if (guideAndroid) guideAndroid.hidden = false;
+      if (guideOpenChrome && openInChromeBtn) {
+        if (window.location.protocol === "https:") {
+          openInChromeBtn.href = `intent://${window.location.host}${window.location.pathname}${window.location.search}#Intent;scheme=https;package=com.android.chrome;end`;
+          guideOpenChrome.hidden = !isInAppBrowser && Boolean(promptEvent);
+        } else {
+          guideOpenChrome.hidden = true;
+        }
+      }
+    } else if (isIos) {
+      if (guideOpenChrome) guideOpenChrome.hidden = true;
+      if (guideAndroid) guideAndroid.hidden = true;
+      if (guideIos) guideIos.hidden = false;
+    } else {
+      if (guideOpenChrome) guideOpenChrome.hidden = true;
+      if (guideAndroid) guideAndroid.hidden = false;
+      if (guideIos) guideIos.hidden = false;
+    }
+  }
+
   applyAppMode(isStandalone);
+  configureInstallDialogForDevice();
 
   // Restore banner dismissal preference
   if (!isStandalone && installBanner) {
@@ -154,38 +194,60 @@
     });
   }
 
-  window.addEventListener("beforeinstallprompt", (event) => {
-    event.preventDefault();
-    deferredPrompt = event;
-  });
+  function syncDeferredPrompt(event) {
+    if (event) {
+      event.preventDefault();
+      deferredPrompt = event;
+      window.__pwaInstallPrompt = event;
+    } else if (window.__pwaInstallPrompt) {
+      deferredPrompt = window.__pwaInstallPrompt;
+    }
+    if (installGuideDialog && installGuideDialog.open) {
+      configureInstallDialogForDevice();
+    }
+  }
+
+  window.addEventListener("beforeinstallprompt", syncDeferredPrompt);
+  window.addEventListener("pwa-install-ready", () => syncDeferredPrompt(null));
 
   window.addEventListener("appinstalled", () => {
     deferredPrompt = null;
+    window.__pwaInstallPrompt = null;
+    if (installGuideDialog && installGuideDialog.open) {
+      closeTopLayer(installGuideDialog);
+    }
     applyAppMode(true);
     showToast("تم تثبيت تطبيق عرس بورمة! افتحه لمتابعة العدّاد التنازلي");
   });
 
   async function triggerInstallOrGuide() {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
+    const promptEvent = deferredPrompt || window.__pwaInstallPrompt;
+    if (promptEvent) {
       try {
-        const result = await deferredPrompt.userChoice;
+        await promptEvent.prompt();
+        const result = await promptEvent.userChoice;
         if (result && result.outcome === "accepted") {
           showToast("جاري إضافة الدعوة إلى شاشتك الرئيسية...");
+          if (installGuideDialog && installGuideDialog.open) {
+            closeTopLayer(installGuideDialog);
+          }
         }
       } catch {
-        // Prompt dismissed
+        // Prompt dismissed or already consumed
       }
       deferredPrompt = null;
+      window.__pwaInstallPrompt = null;
+      configureInstallDialogForDevice();
       return;
     }
+    configureInstallDialogForDevice();
     if (installGuideDialog) {
       installGuideDialog.removeAttribute("data-closing");
       installGuideDialog.showModal();
     }
   }
 
-  [headerInstallBtn, bannerInstallBtn, sectionInstallBtn].forEach((btn) => {
+  [headerInstallBtn, bannerInstallBtn, sectionInstallBtn, dialogAutoInstallBtn].forEach((btn) => {
     if (btn) btn.addEventListener("click", triggerInstallOrGuide);
   });
 
@@ -196,12 +258,10 @@
     installDialogDone.addEventListener("click", () => closeTopLayer(installGuideDialog));
   }
 
-  // Register Service Worker for offline installed-app support
+  // Register Service Worker immediately for faster install eligibility & offline support
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {
-        // Ignore registration errors gracefully in restricted environments
-      });
+    navigator.serviceWorker.register("./sw.js").catch(() => {
+      // Ignore registration errors gracefully in restricted environments
     });
   }
 
